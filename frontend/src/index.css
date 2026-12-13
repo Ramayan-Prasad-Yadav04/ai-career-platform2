@@ -1,0 +1,130 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: #efe9df;
+    color: #111111;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(217, 93, 57, 0.45) transparent;
+  }
+}
+
+/* Warm Editorial Utility Classes: Soft Sand (#EFE9DF), Warm Ivory (#FAF7F2), Terracotta (#D95D39), Black (#111111) */
+.bento-ivory {
+  background-color: #faf7f2;
+  border: 2px solid #111111;
+  box-shadow: 6px 6px 0px #111111;
+}
+
+.bento-ivory-terracotta {
+  background-color: #faf7f2;
+  border: 2px solid #111111;
+  box-shadow: 6px 6px 0px #d95d39;
+}
+
+.bento-sand {
+  background-color: #efe9df;
+  border: 2px solid #111111;
+  box-shadow: 5px 5px 0px #111111;
+}
+
+.bento-black {
+  background-color: #111111;
+  color: #faf7f2;
+  border: 2px solid #111111;
+  box-shadow: 6px 6px 0px #d95d39;
+}
+
+.bento-terracotta {
+  background-color: #d95d39;
+  color: #faf7f2;
+  border: 2px solid #111111;
+  box-shadow: 6px 6px 0px #111111;
+}
+
+@keyframes scanSweep {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(420%);
+  }
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes fadeSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.scan-beam {
+  animation: scanSweep 2.2s linear infinite;
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+.animate-fade-up {
+  animation: fadeSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* React Flow Warm Ivory & Terracotta overrides */
+.react-flow__controls {
+  background: #faf7f2 !important;
+  border: 2px solid #111111 !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow: 3px 3px 0px #111111;
+}
+
+.react-flow__controls-button {
+  background: #faf7f2 !important;
+  border-bottom: 1px solid rgba(17, 17, 17, 0.12) !important;
+  color: #111111 !important;
+  fill: #111111 !important;
+}
+
+.react-flow__controls-button:hover {
+  background: #d95d39 !important;
+  color: #faf7f2 !important;
+  fill: #faf7f2 !important;
+}
+
+.react-flow__minimap {
+  background: #faf7f2 !important;
+  border: 2px solid #111111 !important;
+  border-radius: 14px !important;
+  box-shadow: 3px 3px 0px #d95d39;
+}
+
+.react-flow__attribution {
+  display: none !important;
+}

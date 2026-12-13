@@ -1,0 +1,116 @@
+// CareerPath AI — Prisma Schema (PostgreSQL)
+// Strict type safety:
+// - Native PostgreSQL enums & UUIDs
+// - `prisma-json-types-generator` annotation on `UserProfile.manualProfile`
+// - Explicit relational integrity & cascading deletes
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+generator json {
+  provider = "prisma-json-types-generator"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// Enums
+// ============================================================================
+
+enum UserRole {
+  student
+  admin
+
+  @@map("user_role")
+}
+
+enum RoadmapStatus {
+  draft
+  active
+  completed
+  archived
+
+  @@map("roadmap_status")
+}
+
+enum NodeStatus {
+  pending
+  in_progress
+  completed
+
+  @@map("node_status")
+}
+
+// ============================================================================
+// Models
+// ============================================================================
+
+model User {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String   @db.VarChar(120)
+  email     String   @unique @db.VarChar(255)
+  role      UserRole @default(student)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  profile  UserProfile?
+  roadmaps Roadmap[]
+
+  @@index([role], map: "idx_users_role")
+  @@map("users")
+}
+
+model UserProfile {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String   @unique @map("user_id") @db.Uuid
+  githubUsername String?  @unique @map("github_username") @db.VarChar(39)
+  /// [ManualProfile]
+  manualProfile  Json     @map("manual_profile") @db.JsonB
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@map("user_profiles")
+}
+
+model Roadmap {
+  id         String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String        @map("user_id") @db.Uuid
+  targetRole String        @map("target_role") @db.VarChar(150)
+  status     RoadmapStatus @default(active)
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user  User          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  nodes RoadmapNode[]
+
+  @@index([userId, status], map: "idx_roadmaps_user_status")
+  @@index([userId, createdAt(sort: Desc)], map: "idx_roadmaps_user_created_at")
+  @@map("roadmaps")
+}
+
+model RoadmapNode {
+  id             String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  roadmapId      String     @map("roadmap_id") @db.Uuid
+  title          String     @db.VarChar(200)
+  description    String     @db.Text
+  category       String     @db.VarChar(80)
+  estimatedHours Int        @map("estimated_hours") @db.Integer
+  resources      String[]   @default([]) @db.Text
+  status         NodeStatus @default(pending)
+  position       Int        @default(0) @db.Integer
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  roadmap Roadmap @relation(fields: [roadmapId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([roadmapId, status], map: "idx_roadmap_nodes_roadmap_status")
+  @@index([roadmapId, position], map: "idx_roadmap_nodes_roadmap_position")
+  @@index([roadmapId, category], map: "idx_roadmap_nodes_roadmap_category")
+  @@map("roadmap_nodes")
+}
